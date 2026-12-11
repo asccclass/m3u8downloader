@@ -329,7 +329,33 @@ func copyContext(ctx context.Context, w io.Writer, r io.Reader) (int64, error) {
 	}
 }
 
-func discoverContext(parent context.Context, source string, wait time.Duration, headers []HeaderRule, onFound func(string)) ([]string, error) {
+func discoverContext(parent context.Context, source string, wait time.Duration, headers []HeaderRule, onFound func(string)) (found []string, resultErr error) {
+	var pageErr error
+	defer func() {
+		if pageErr != nil && parent.Err() == nil && (resultErr != nil || len(found) == 0) {
+			if resultErr != nil {
+				resultErr = fmt.Errorf("88ved 直接解析失敗：%v；瀏覽器偵測失敗：%w", pageErr, resultErr)
+			} else {
+				resultErr = fmt.Errorf("88ved 直接解析失敗：%w；瀏覽器亦未捕獲 M3U8", pageErr)
+			}
+		}
+	}()
+	if is88vedPage(source) {
+		client := profileClient(source, headers)
+		media, err := fetch88vedPlayer(parent, source, client)
+		client.CloseIdleConnections()
+		if parent.Err() != nil {
+			return nil, parent.Err()
+		}
+		if err == nil {
+			if onFound != nil {
+				onFound(media)
+			}
+			return []string{media}, nil
+		}
+		pageErr = err
+		// Preserve browser discovery if the site changes its embedded player format.
+	}
 	ctx, cancel := chromedp.NewContext(parent)
 	defer cancel()
 	ctx, timeout := context.WithTimeout(ctx, wait+30*time.Second)

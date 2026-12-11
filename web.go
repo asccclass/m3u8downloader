@@ -43,7 +43,7 @@ func (a *WebApp) checkDependencies(o Resolved) error {
 	if !d["ffmpeg"] {
 		return &AppError{503, "DEPENDENCY_MISSING", "找不到 FFmpeg，請安裝並加入 PATH"}
 	}
-	if isPage(o) && !d["chrome"] {
+	if isPage(o) && !is88vedPage(o.URL) && !d["chrome"] {
 		return &AppError{503, "DEPENDENCY_MISSING", "網頁偵測需要 Chrome／Chromium"}
 	}
 	return nil

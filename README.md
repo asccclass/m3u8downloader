@@ -252,3 +252,13 @@ go run . -out "out.mp4" -referer "https://missav.ai/" -user-agent "Mozilla/5.0 (
 ```
 
 目前自動化測試涵蓋播放清單重新導向、相對路徑、驗證參數與金鑰解析、循環引用，以及切片缺失時不建立輸出檔案。
+
+### 88ved 網頁下載
+
+Web 介面直接貼上 88ved 播放頁網址，模式選「auto」或「page」，不需要另建網站設定。CLI：
+
+```powershell
+go run . -url "https://www.88ved.com/juqing/8530/1-1.html" -out "8530.mp4"
+```
+
+程式優先讀取頁面內 `cms_player.url` 的 M3U8，交由原有 HLS 流程下載、AES-128 解密與 FFmpeg 轉封裝；不執行頁面廣告腳本。此解析路徑不需要 Chrome；若網站改版而無法解析，會回退至 Chrome 網頁偵測。FFmpeg 仍需安裝。
